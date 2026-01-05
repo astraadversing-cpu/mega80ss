@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mega80 Crash</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
+    
+    <style>
+        /* RESET */
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; overflow: hidden; background: #0f1923; font-family: 'Inter', sans-serif; color: #fff; }
+        
+        /* LAYOUT DESKTOP */
+        .crash-container {
+            display: grid; 
+            grid-template-columns: 320px 1fr; /* Sidebar, Jogo */
+            height: 100vh; width: 100vw;
+        }
+
+        /* SIDEBAR DE CONTROLES */
+        .crash-sidebar {
+            background: #182430; padding: 20px; display: flex; flex-direction: column; 
+            gap: 15px; border-right: 1px solid rgba(255,255,255,0.05); z-index: 10;
+        }
+
+        /* ÁREA DO JOGO */
+        .crash-display {
+            position: relative; background: #0f1923; 
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            background-image: radial-gradient(circle at center, #1f2d3d 0%, #0f1923 70%);
+        }
+        #crash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .multiplier-count {
+            z-index: 10; font-size: 5rem; font-family: 'Russo One', sans-serif; 
+            color: #fff; text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .multiplier-count.crashed { color: #ff0055; text-shadow: 0 0 30px rgba(255, 0, 85, 0.4); }
+
+        /* UI ELEMENTS */
+        .logo-area { text-align: center; margin-bottom: 20px; }
+        .balance-box {
+            background: #1f2d3d; padding: 15px; border-radius: 12px; 
+            text-align: center; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .bet-controls input {
+            width: 100%; padding: 15px; background: #0f1923; border: 2px solid #333; 
+            color: #fff; font-weight: bold; border-radius: 8px; margin-bottom: 10px; 
+            font-size: 1.1rem; text-align: center;
+        }
+        .btn-action {
+            width: 100%; padding: 18px; border: none; border-radius: 8px; 
+            font-weight: 800; cursor: pointer; font-size: 1.2rem; text-transform: uppercase;
+            transition: 0.2s;
+        }
+        .btn-bet { background: #00ff41; color: #000; box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
+        .btn-cashout { background: #ffaa00; color: #000; display: none; box-shadow: 0 0 15px rgba(255, 170, 0, 0.3); }
+        .btn-bet:active, .btn-cashout:active { transform: scale(0.98); }
+
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 100;
+            background: rgba(0,0,0,0.5); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 15px; border-radius: 50px; cursor: pointer; text-decoration: none; 
+            display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+        }
+
+        .game-toast {
+            position: fixed; top: 20px; right: 20px; background: #1f2d3d; padding: 15px 25px; 
+            border-radius: 8px; border-left: 5px solid #00ff41; transform: translateX(200%); 
+            transition: 0.3s; z-index: 200;
+        }
+        .game-toast.show { transform: translateX(0); }
+
+        /* --- MEDIA QUERY: MOBILE RETRATO (EM PÉ) --- */
+        @media (max-width: 900px) and (orientation: portrait) {
+            .crash-container { display: flex; flex-direction: column; }
+            .crash-display { flex: 1; min-height: 50vh; }
+            .crash-sidebar {
+                height: auto; border-right: none; border-top: 1px solid rgba(255,255,255,0.1);
+                box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+            }
+            .logo-area { display: none; }
+            .multiplier-count { font-size: 4rem; }
+            .bet-controls { display: flex; gap: 10px; }
+            .bet-controls input { width: 100px; margin: 0; }
+            .back-btn { top: 10px; left: 10px; font-size: 0.8rem; padding: 5px 10px; }
+        }
+
+        /* --- MEDIA QUERY: MOBILE PAISAGEM (DEITADO - IMERSIVO) --- */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .crash-container { display: block; }
+            .crash-display { width: 100vw; height: 100vh; }
+            
+            /* Controles flutuantes transparentes */
+            .crash-sidebar {
+                position: absolute; bottom: 10px; right: 10px; left: 10px;
+                background: rgba(24, 36, 48, 0.8); backdrop-filter: blur(5px);
+                border-radius: 12px; flex-direction: row; padding: 10px;
+                border: 1px solid rgba(255,255,255,0.1);
+                align-items: center; height: auto;
+            }
+            
+            /* Ocultar elementos desnecessários na imersão */
+            .logo-area, .balance-box p, #history-bar, .back-btn { display: none !important; }
+            
+            .balance-box { background: none; border: none; padding: 0; margin: 0; margin-right: 15px; }
+            .bet-controls { flex: 1; display: flex; align-items: center; gap: 10px; }
+            .bet-controls input { margin: 0; width: 80px; }
+            .btn-action { margin: 0; padding: 10px; font-size: 1rem; }
+            
+            .multiplier-count { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Voltar</a>
+
+    <div class="crash-container">
+        <div class="crash-sidebar">
+            <div class="logo-area">
+                <h2 style="color:#fff; margin:0;">MEGA<span style="color:#00ff41;">80</span></h2>
+            </div>
+
+            <div class="balance-box">
+                <p style="margin:0 0 5px 0; font-size:0.8rem; color:#888;">SALDO</p>
+                <span id="game-balance" style="font-size:1.5rem; font-weight:bold; color:#00ff41;">R$ ...</span>
+            </div>
+
+            <div class="bet-controls">
+                <input type="number" id="bet-amount" placeholder="Valor" value="10">
+                <div style="display:flex; gap:5px; flex:1;">
+                    <button onclick="adjustBet(0.5)" style="background:#333; color:#fff; border:none; border-radius:4px; padding:0 10px; cursor:pointer;">1/2</button>
+                    <button onclick="adjustBet(2)" style="background:#333; color:#fff; border:none; border-radius:4px; padding:0 10px; cursor:pointer;">2x</button>
+                </div>
+            </div>
+            
+            <button id="btn-action" class="btn-action btn-bet">APOSTAR</button>
+
+            <div style="margin-top:auto;" id="history-wrapper">
+                <p style="color:#888; font-size:0.8rem; margin-bottom:5px;">HISTÓRICO</p>
+                <div id="history-bar" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+            </div>
+        </div>
+
+        <div class="crash-display">
+            <canvas id="crash-canvas"></canvas>
+            <div class="multiplier-count" id="multiplier-display">1.00x</div>
+        </div>
+    </div>
+
+    <div id="game-toast" class="game-toast"><span id="toast-msg"></span></div>
+
+    <script src="script-crash.js"></script>
+
+</body>
+</html>

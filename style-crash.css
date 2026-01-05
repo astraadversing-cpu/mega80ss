@@ -1,0 +1,131 @@
+/* =========================================
+   ESTILOS ESPECÍFICOS DO CRASH BINARY
+   ========================================= */
+
+.game-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.5rem; background: rgba(15,25,35,0.95);
+    border-bottom: 1px solid var(--border);
+}
+.btn-close-game {
+    background: transparent; border: none; color: var(--text-muted);
+    font-size: 1.2rem; cursor: pointer; padding: 5px;
+}
+
+.crash-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: calc(100vh - 70px);
+    background: var(--bg-dark);
+}
+
+/* --- PAINEL DE CONTROLES --- */
+.crash-controls {
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;
+}
+.control-box h3 { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+
+/* Inputs */
+.bet-input-group {
+    display: flex; background: #0a0a0a; border-radius: 8px; border: 1px solid #333; overflow: hidden;
+}
+.bet-input-group button {
+    background: #151520; color: #fff; border: none; width: 40px; font-weight: bold; cursor: pointer;
+}
+.bet-input-group .input-wrapper {
+    flex: 1; display: flex; align-items: center; padding: 0 10px; border-left: 1px solid #333; border-right: 1px solid #333;
+}
+.currency-prefix { color: var(--primary); font-weight: bold; margin-right: 5px; }
+.bet-input-group input {
+    width: 100%; background: transparent; border: none; color: #fff; font-weight: bold; font-size: 1.1rem; outline: none; text-align: right;
+}
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.quick-bets { display: flex; gap: 5px; margin-top: 10px; }
+.quick-bets button {
+    flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-muted); padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600;
+}
+.quick-bets button:hover { border-color: var(--primary); color: #fff; }
+
+/* BOTÕES BINÁRIOS (ACIMA / ABAIXO) */
+.binary-buttons-area {
+    display: flex; gap: 15px; margin-top: 10px;
+}
+
+.btn-binary {
+    flex: 1; padding: 1.2rem 0.5rem; border-radius: 12px; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 800; font-size: 1rem; color: #fff; transition: 0.3s;
+    border: 2px solid transparent;
+}
+.btn-binary i { font-size: 1.5rem; }
+
+/* Estilo Botão ACIMA (Verde) */
+.btn-binary.up {
+    background: rgba(0, 231, 1, 0.15); border-color: var(--primary); color: var(--primary);
+}
+.btn-binary.up:hover:not(:disabled) {
+    background: var(--primary); color: #000; box-shadow: 0 0 20px rgba(0, 231, 1, 0.4);
+}
+
+/* Estilo Botão ABAIXO (Vermelho) */
+.btn-binary.down {
+    background: rgba(255, 0, 85, 0.15); border-color: var(--accent); color: var(--accent);
+}
+.btn-binary.down:hover:not(:disabled) {
+    background: var(--accent); color: #fff; box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+}
+
+.btn-binary:disabled {
+    opacity: 0.3; cursor: not-allowed; filter: grayscale(1);
+}
+
+.action-status {
+    text-align: center; font-weight: bold; padding: 10px; 
+    background: #111; border-radius: 8px; color: #888; border: 1px solid #333;
+}
+
+/* Histórico */
+.latest-results p { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 10px; }
+.results-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.res-badge {
+    padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #fff;
+}
+.res-badge.green { background: rgba(0,231,1,0.2); color: var(--primary); }
+.res-badge.red { background: rgba(255,0,85,0.2); color: var(--accent); }
+
+
+/* --- GRÁFICO --- */
+.graph-area {
+    position: relative;
+    background: radial-gradient(circle at bottom left, #1a2a3a 0%, #0f1923 60%);
+    display: flex; align-items: flex-end; padding: 20px;
+    overflow: hidden;
+}
+
+.graph-overlay-info {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); text-align: center; z-index: 10;
+    pointer-events: none;
+}
+
+#big-multiplier {
+    font-size: 5rem; font-weight: 900; color: #fff;
+    font-family: 'Russo One', sans-serif;
+    text-shadow: 0 0 30px rgba(0,231,1,0.5);
+}
+#big-multiplier.crashed { color: var(--accent); text-shadow: 0 0 30px rgba(255,0,85,0.5); }
+#game-status-msg { color: var(--text-muted); font-weight: 600; margin-top: 10px; font-size: 1.1rem; }
+
+#crashChart { max-height: 100% !important; width: 100% !important; }
+
+@media (max-width: 768px) {
+    .crash-container { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
+    .crash-controls { flex-direction: column; }
+    .binary-buttons-area { margin-bottom: 20px; }
+    .graph-area { height: 50vh; }
+    #big-multiplier { font-size: 3.5rem; }
+}

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mega80 | Plataforma de iGaming</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
+
+    <style>
+        .music-btn {
+            width: 40px; height: 40px; background: #111; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1); color: #888; transition: 0.3s; margin-right: 15px;
+        }
+        .music-btn:hover { border-color: #00ff41; color: #fff; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); }
+        .music-btn.playing { color: #00ff41; border-color: #00ff41; animation: pulseMusic 2s infinite; }
+        @keyframes pulseMusic {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 65, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0); }
+        }
+    </style>
+</head>
+<body onclick="firstInteraction()">
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <section id="access-gate" class="gate-overlay">
+        <div class="gate-content">
+            <div class="gate-logo">
+                <h1>MEGA<span class="highlight">80</span></h1>
+                <p>A Plataforma #1 de Entretenimento</p>
+            </div>
+
+            <div class="auth-box">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuth('login')">ENTRAR</button>
+                    <button class="auth-tab" onclick="switchAuth('register')">CRIAR CONTA</button>
+                </div>
+
+                <div id="login-form" class="auth-form">
+                    <div class="input-group">
+                        <label>E-mail</label>
+                        <div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" id="login-email" placeholder="seu@email.com"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Senha</label>
+                        <div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" id="login-pass" placeholder="Sua senha"></div>
+                        <div style="text-align: right; margin-top: 8px;">
+                            <a href="#" onclick="openRecoveryModal()" style="color: #00ff41; font-size: 0.8rem; text-decoration: none; font-weight: 600;">Esqueci minha senha</a>
+                        </div>
+                    </div>
+                    <button class="btn-auth-action" onclick="performLogin()">ACESSAR PLATAFORMA</button>
+                </div>
+
+                <div id="register-form" class="auth-form" style="display: none;">
+                    <div class="input-group">
+                        <label>Usuário</label>
+                        <div class="input-wrapper"><i class="fas fa-user"></i><input type="text" id="reg-name" placeholder="Ex: JogadorVip"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>E-mail</label>
+                        <div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" id="reg-email" placeholder="seu@email.com"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Senha</label>
+                        <div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" id="reg-pass" placeholder="Crie uma senha forte"></div>
+                    </div>
+                    <button class="btn-auth-action" onclick="performRegister()">REGISTRAR E JOGAR</button>
+                </div>
+
+                <div class="gate-footer">
+                    <p><i class="fas fa-lock"></i> Ambiente Seguro 256-bit SSL</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="deposit-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-wallet" style="color:var(--primary)"></i> Carteira</h3>
+                <button class="close-modal" id="closeDeposit"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="wallet-tabs" style="display:flex; gap:10px; margin-bottom:20px; background:#151520; padding:5px; border-radius:10px;">
+                <button class="w-tab active" onclick="switchWalletMode('deposit')" id="tab-deposit" style="flex:1; padding:10px; border:none; background:var(--bg-card); color:#fff; border-radius:8px; cursor:pointer; font-weight:bold;">Depositar</button>
+                <button class="w-tab" onclick="switchWalletMode('withdraw')" id="tab-withdraw" style="flex:1; padding:10px; border:none; background:transparent; color:#888; border-radius:8px; cursor:pointer; font-weight:bold;">Sacar</button>
+            </div>
+            <div class="modal-body">
+                <div id="wallet-deposit-section">
+                    <div id="deposit-step-1">
+                        <p>Escolha o valor:</p>
+                        <div class="quick-values">
+                            <span onclick="setVal(20)">R$ 20</span><span onclick="setVal(50)">R$ 50</span><span onclick="setVal(100)">R$ 100</span>
+                        </div>
+                        <div class="input-group">
+                            <label>Valor (BRL)</label>
+                            <div class="input-wrapper"><i class="fas fa-dollar-sign"></i><input type="number" id="deposit-amount" placeholder="Ex: 50,00" value="50"></div>
+                        </div>
+                        <button class="btn-deposit-confirm" onclick="goToPixStep()">GERAR QR CODE</button>
+                    </div>
+                    <div id="deposit-step-2" style="display: none; text-align: center;">
+                        <p style="color: #fff; font-weight: bold; margin-bottom: 15px;">Escaneie para pagar</p>
+                        <input type="hidden" id="pix-txid">
+                        <div class="qr-container"><img id="pix-qr-img" src="" alt="Gerando..." style="object-fit: contain;"></div>
+                        <div class="pix-copy-paste">
+                            <label>Pix Copia e Cola</label>
+                            <div class="copy-box"><input type="text" id="pix-hash" value="" readonly><button onclick="copyPixCode()"><i class="fas fa-copy"></i></button></div>
+                        </div>
+                        <div class="valor-confirm">Total: <span id="display-pix-value" style="color:var(--primary); font-weight:800;">...</span></div>
+                        <button class="btn-auth-action" id="btn-confirm-payment" onclick="verifyPayment()"><i class="fas fa-sync-alt"></i> VERIFICAR</button>
+                        <button onclick="backToStep1()" style="background:transparent; border:none; color:#888; margin-top:10px; cursor:pointer;">Voltar</button>
+                    </div>
+                </div>
+                <div id="wallet-withdraw-section" style="display: none;">
+                    <p style="margin-bottom:15px; color:#8b9bb4;">Retire seus ganhos.</p>
+                    <div class="input-group">
+                        <label>Tipo Chave</label>
+                        <select id="withdraw-type" style="width:100%; padding:15px; background:#0f1923; border:2px solid #333; color:#fff; border-radius:10px;">
+                            <option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Aleatória</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Chave Pix</label>
+                        <div class="input-wrapper"><i class="fas fa-key"></i><input type="text" id="withdraw-key"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <div class="input-wrapper"><i class="fas fa-money-bill-wave"></i><input type="number" id="withdraw-amount"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:0.9rem;">
+                        <span style="color:#888;">Disponível:</span>
+                        <span style="color:var(--primary); font-weight:bold;" id="withdraw-available-balance">R$ 0,00</span>
+                    </div>
+                    <button class="btn-deposit-confirm" id="btn-request-withdraw" onclick="performWithdraw()" style="background:var(--accent);">SOLICITAR SAQUE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="recovery-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header"><h3>Recuperar</h3><button class="close-modal" onclick="closeRecoveryModal()"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <div class="input-group"><label>E-mail</label><div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" id="recovery-email"></div></div>
+                <button class="btn-auth-action" id="btn-send-recovery" onclick="sendRecoveryEmail()">ENVIAR SENHA</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="app-interface" style="display: none;">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>MEGA<span class="highlight">80</span></h2></div>
+            <nav class="side-nav">
+                <p class="nav-label">MENU</p>
+                <a href="#" class="nav-item active" onclick="navigateTo('home')" id="nav-home"><i class="fas fa-home"></i> Início</a>
+                <a href="#" class="nav-item"><i class="fas fa-rocket"></i> Crash Games</a>
+                <a href="#" class="nav-item" onclick="navigateTo('live')" id="nav-live" style="color: #00ff41;"><i class="fas fa-video"></i> Ao Vivo</a>
+                <a href="#" class="nav-item"><i class="fas fa-futbol"></i> Esportes</a>
+                <a href="chat-mentor.html" class="nav-item"><i class="fas fa-headset"></i> Suporte AI</a>
+                <p class="nav-label">CONTA</p>
+                <a href="#" class="nav-item" onclick="navigateTo('profile')" id="nav-profile"><i class="fas fa-user-circle"></i> Meu Perfil</a>
+                <a href="#" class="nav-item"><i class="fas fa-history"></i> Histórico</a>
+                <div class="sidebar-promo" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('game-slot.jpg'); background-size: cover;">
+                    <i class="fas fa-gift" style="color: #fff"></i><span>Bônus Diário<br><small>Resgatar</small></span>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Buscar..."></div>
+                <div class="user-area">
+                    <div class="music-btn" id="musicToggleBtn" onclick="toggleMusic(event)"><i class="fas fa-volume-mute" id="musicIcon"></i></div>
+                    <div class="balance-display"><span class="currency">R$</span><span id="user-balance">...</span></div>
+                    <button class="btn-deposit" id="openDeposit">Depositar</button>
+                    <div class="profile-icon" onclick="navigateTo('profile')">
+                        <img id="topbar-avatar" src="" style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                        <i id="topbar-icon" class="fas fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="winners-ticker"><div class="ticker-content" id="ticker-content"></div></div>
+
+            <div id="view-home">
+                <div class="banner-area">
+                    <div class="promo-card">
+                        <video class="banner-video-bg" autoplay muted loop playsinline><source src="banner-video.mp4" type="video/mp4"></video>
+                        <div class="banner-overlay"></div>
+                        <div class="promo-text">
+                            <h3>BOAS-VINDAS</h3><h1>100% BÔNUS</h1>
+                            <button class="btn-cta" id="btn-cta-deposit">Depositar Agora</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-tabs">
+                    <button class="tab active">Todos</button><button class="tab">Originais</button><button class="tab">Slots</button><button class="tab">Ao Vivo</button>
+                </div>
+                <div class="games-grid">
+                    <div class="game-card featured-game" style="cursor: pointer; background-image: url('hero-bg.png');" onclick="window.location.href='game-crash.html'">
+                        <div class="game-badge">HOT</div>
+                        <div class="card-info-overlay">Mega80 Crash</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-live" style="display: none;">
+                <div class="live-container">
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/b_X46l_Yu80?autoplay=1&mute=1" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <div class="live-betting-panel">
+                        <h3>Aposta Rápida</h3>
+                        <div class="input-group"><label>Time</label><div class="input-wrapper"><i class="fas fa-shield-alt"></i><input type="text" id="live-bet-team"></div></div>
+                        <div class="input-group"><label>Valor</label><div class="input-wrapper"><i class="fas fa-coins"></i><input type="number" id="live-bet-amount"></div></div>
+                        <button class="btn-auth-action" onclick="placeLiveBet()">CONFIRMAR</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-profile" style="display: none;">
+                <div class="profile-header"><h2>Meu Perfil</h2></div>
+                <div class="profile-card-container">
+                    <div class="profile-avatar-section">
+                        <div class="avatar-large-wrapper" onclick="document.getElementById('file-upload-input').click()">
+                            <img id="profile-display-large" src="" style="display:none;"><i id="profile-icon-large" class="fas fa-user"></i>
+                            <div class="avatar-overlay"><i class="fas fa-camera"></i></div>
+                        </div>
+                        <input type="file" id="file-upload-input" accept="image/*" hidden onchange="handleProfileUpload(event)">
+                        <p class="avatar-hint">Toque para alterar</p>
+                        <button class="btn-logout-profile" onclick="logout()">Sair da Conta</button>
+                    </div>
+                    <div class="profile-info-section">
+                        <h3>Dados</h3>
+                        <div class="input-group"><label>Usuário</label><div class="input-wrapper"><i class="fas fa-user"></i><input type="text" id="profile-name" readonly></div></div>
+                        <div class="input-group"><label>E-mail</label><div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" id="profile-email" readonly></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="site-footer"><p>&copy; 2024 Mega80 Gaming.</p></footer>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+    <script src="script.js"></script>
+    <script>
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('musicToggleBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        let hasInteracted = false;
+        function firstInteraction() {
+            if (!hasInteracted) {
+                hasInteracted = true;
+                bgMusic.volume = 0.4;
+                bgMusic.play().then(() => { updateMusicUI(true); }).catch(err => { console.log("Autoplay bloqueado."); });
+            }
+        }
+        function toggleMusic(e) {
+            if(e) e.stopPropagation();
+            if (bgMusic.paused) { bgMusic.play(); updateMusicUI(true); } else { bgMusic.pause(); updateMusicUI(false); }
+        }
+        function updateMusicUI(isPlaying) {
+            if (isPlaying) { musicIcon.classList.remove('fa-volume-mute'); musicIcon.classList.add('fa-volume-up'); musicBtn.classList.add('playing'); } 
+            else { musicIcon.classList.remove('fa-volume-up'); musicIcon.classList.add('fa-volume-mute'); musicBtn.classList.remove('playing'); }
+        }
+    </script>
+</body>
+</html>

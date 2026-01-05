@@ -1,0 +1,307 @@
+/* =========================================
+   1. VARIÁVEIS E RESET
+   ========================================= */
+:root {
+    --bg-dark: #0f1923;
+    --bg-sidebar: #182430;
+    --bg-card: #1f2d3d;
+    --primary: #00e701;
+    --primary-hover: #00c201;
+    --accent: #ff0055;
+    --text-main: #ffffff;
+    --text-muted: #8b9bb4;
+    --border: rgba(255, 255, 255, 0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow: hidden; 
+    height: 100vh;
+}
+
+/* =========================================
+   2. TELA DE BLOQUEIO (LOGIN/CADASTRO)
+   ========================================= */
+.gate-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(rgba(15, 25, 35, 0.95), rgba(15, 25, 35, 0.95)), url('hero-bg.png');
+    background-size: cover; background-position: center;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(5px);
+    overflow-y: auto; /* Permite rolar em telas pequenas */
+    padding: 20px 0;
+}
+
+.gate-content { 
+    text-align: center; width: 100%; max-width: 420px; padding: 20px; 
+    animation: fadeIn 0.8s ease; 
+}
+
+.gate-logo { margin-bottom: 2rem; }
+.gate-logo h1 { font-size: 3rem; font-style: italic; margin-bottom: 5px; font-family: 'Russo One', sans-serif; }
+.gate-logo p { color: var(--text-muted); letter-spacing: 1px; font-size: 0.9rem; text-transform: uppercase; }
+
+.auth-box {
+    background: var(--bg-card); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid var(--border);
+}
+
+.auth-tabs { display: flex; background: #151520; }
+.auth-tab {
+    flex: 1; padding: 1.2rem; background: transparent; border: none;
+    color: var(--text-muted); font-weight: 700; cursor: pointer;
+    border-bottom: 3px solid transparent; transition: 0.3s;
+}
+.auth-tab.active { color: #fff; background: var(--bg-card); border-bottom-color: var(--primary); }
+
+.auth-form { padding: 2.5rem 2rem; }
+.gate-footer { background: #151520; padding: 15px; font-size: 0.8rem; color: #555; }
+
+.input-group { margin-bottom: 1.2rem; text-align: left; }
+.input-group label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+.input-wrapper { position: relative; }
+.input-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.input-wrapper input {
+    width: 100%; padding: 15px 15px 15px 45px; background: #0f1923;
+    border: 2px solid #333; color: white; border-radius: 10px; font-size: 1rem; transition: 0.3s;
+}
+.input-wrapper input:focus { border-color: var(--primary); outline: none; }
+
+.btn-auth-action {
+    width: 100%; padding: 16px; background: var(--primary); border: none; border-radius: 8px;
+    font-weight: 800; cursor: pointer; transition: 0.2s; font-size: 1rem; margin-top: 10px;
+    color: #000; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.btn-auth-action:active { transform: scale(0.98); }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================
+   3. LAYOUT APP (PAINEL INTERNO)
+   ========================================= */
+.app-container { display: grid; grid-template-columns: 260px 1fr; height: 100vh; transition: 0.3s; width: 100%; }
+
+/* Sidebar */
+.sidebar {
+    background: var(--bg-sidebar); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 1.5rem;
+    z-index: 100; height: 100%;
+}
+.logo-area h2 { font-style: italic; margin-bottom: 2rem; font-size: 1.5rem; color: #fff; font-family: 'Russo One', sans-serif; }
+.highlight { color: var(--primary); text-shadow: 0 0 10px rgba(0,231,1,0.3); }
+
+.nav-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: bold; }
+.nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    color: var(--text-muted); text-decoration: none; border-radius: 8px;
+    transition: 0.2s; margin-bottom: 5px; border-left: 3px solid transparent;
+}
+.nav-item:hover, .nav-item.active { background: rgba(0,231,1,0.1); color: var(--primary); border-left-color: var(--primary); }
+
+.sidebar-promo {
+    margin-top: auto; padding: 1rem; border-radius: 12px;
+    display: flex; align-items: center; gap: 1rem; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1); font-weight: bold;
+}
+
+/* Main Content */
+.main-content {
+    overflow-y: auto; padding: 0 2rem 2rem 2rem; position: relative; background: var(--bg-dark); height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+    position: sticky; top: 0; background: rgba(15,25,35,0.95);
+    backdrop-filter: blur(10px); z-index: 90; padding: 1rem 0;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+}
+.menu-toggle { display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+.search-bar {
+    background: var(--bg-card); padding: 0.5rem 1rem; border-radius: 20px;
+    display: flex; align-items: center; gap: 10px; width: 300px; border: 1px solid var(--border);
+}
+.search-bar input { background: transparent; border: none; color: white; outline: none; width: 100%; }
+
+.user-area { display: flex; align-items: center; gap: 1.2rem; }
+.balance-display { font-weight: 800; font-size: 1.1rem; }
+.balance-display .currency { color: var(--primary); margin-right: 5px; }
+.btn-deposit {
+    background: var(--primary); color: #000; border: none; padding: 0.6rem 1.2rem;
+    border-radius: 6px; font-weight: 800; cursor: pointer; text-transform: uppercase;
+}
+.profile-icon {
+    width: 40px; height: 40px; background: #333; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 2px solid var(--border); overflow: hidden;
+}
+
+/* Ticker */
+.winners-ticker {
+    background: #000; color: #fff; overflow: hidden; position: relative;
+    border-bottom: 1px solid var(--border); height: 40px; display: flex; align-items: center; z-index: 10; margin-bottom: 20px;
+}
+.ticker-content { display: flex; gap: 3rem; white-space: nowrap; animation: scrollTicker 30s linear infinite; padding-left: 100%; }
+.ticker-item { font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.ticker-item strong { color: var(--primary); font-weight: 800; }
+@keyframes scrollTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-200%); } }
+
+/* Cards & Grid */
+.promo-card {
+    border-radius: 16px; padding: 3rem 2.5rem; margin-bottom: 2rem;
+    border: 1px solid var(--border); min-height: 300px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden; background: #000;
+}
+.banner-video-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.banner-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, #0f1923 0%, rgba(15,25,35,0.6) 100%); z-index: 2; }
+.promo-text { position: relative; z-index: 3; }
+.promo-text h1 { font-size: 2.5rem; color: #fff; margin: 0.5rem 0 1rem 0; font-weight: 900; }
+.btn-cta { background: var(--primary); color: #000; border: none; padding: 1rem 2.5rem; font-weight: 800; border-radius: 50px; cursor: pointer; text-transform: uppercase; }
+
+.category-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 5px; }
+.tab { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 0.7rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; padding-bottom: 3rem; }
+.game-card {
+    background: var(--bg-card); height: 260px; border-radius: 16px; position: relative;
+    background-size: cover; background-position: center; transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: 2px solid transparent; cursor: pointer;
+}
+.game-card:active { transform: scale(0.98); }
+.card-info-overlay { position: absolute; bottom: 0; width: 100%; padding: 15px; background: linear-gradient(to top, #000, transparent); color: white; font-weight: bold; text-align: center; }
+
+/* Modals */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; z-index: 2000;
+    opacity: 0; visibility: hidden; transition: 0.3s;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+.modal-box {
+    background: var(--bg-card); width: 90%; max-width: 480px; padding: 2rem;
+    border-radius: 20px; border: 1px solid var(--border); transform: scale(0.9); transition: 0.3s;
+    max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.active .modal-box { transform: scale(1); }
+.modal-header { display: flex; justify-content: space-between; margin-bottom: 1.5rem; align-items: center; }
+.close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+
+/* Carteira/QR */
+.quick-values { display: flex; gap: 10px; margin: 1.5rem 0; }
+.quick-values span { background: #2a2a3a; padding: 10px; border-radius: 8px; flex: 1; text-align: center; cursor: pointer; border: 1px solid transparent; }
+.btn-deposit-confirm { width: 100%; padding: 15px; background: var(--primary); border: none; border-radius: 8px; font-weight: 800; cursor: pointer; }
+.qr-container { background: #fff; padding: 10px; border-radius: 12px; width: 200px; height: 200px; margin: 0 auto 20px auto; }
+.qr-container img { width: 100%; height: 100%; object-fit: contain; }
+.pix-copy-paste { margin-bottom: 20px; text-align: left; }
+.copy-box { display: flex; gap: 10px; }
+.copy-box input { flex: 1; background: #151520; border: 1px solid #333; padding: 10px; color: #fff; border-radius: 8px; }
+.copy-box button { background: #333; color: #fff; border: 1px solid #555; padding: 0 15px; border-radius: 8px; cursor: pointer; }
+
+/* Toast */
+.toast {
+    position: fixed; top: 20px; right: 20px; background: #1f2d3d; border-left: 5px solid var(--primary);
+    padding: 15px 25px; border-radius: 12px; display: flex; align-items: center; gap: 15px;
+    transform: translateX(200%); transition: 0.4s; z-index: 99999;
+}
+.toast.show { transform: translateX(0); }
+
+/* Live Area */
+.live-container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 12px; overflow: hidden; }
+.video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.live-betting-panel { background: var(--bg-card); padding: 20px; border-radius: 12px; }
+
+/* Perfil */
+.profile-card-container {
+    background: var(--bg-card); padding: 2rem; border-radius: 20px;
+    display: grid; grid-template-columns: 200px 1fr; gap: 2rem;
+}
+.profile-avatar-section { border-right: 1px solid var(--border); padding-right: 2rem; display: flex; flex-direction: column; align-items: center; }
+.avatar-large-wrapper { width: 150px; height: 150px; background: #111; border-radius: 50%; overflow: hidden; margin: 0 auto; position: relative; border: 3px solid var(--border); }
+.avatar-large-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-large-wrapper i { font-size: 4rem; color: #333; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
+.avatar-large-wrapper:hover .avatar-overlay { opacity: 1; }
+.avatar-overlay i { color: #fff; font-size: 2rem; }
+.avatar-hint { margin-top: 15px; color: var(--text-muted); font-size: 0.85rem; text-align: center; }
+.btn-logout-profile { margin-top: 30px; background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; }
+.profile-info-section h3 { color: var(--primary); margin-bottom: 25px; text-transform: uppercase; font-size: 1.1rem; border-bottom: 1px solid #333; padding-bottom: 10px; }
+
+/* =========================================
+   MEDIA QUERIES (CORREÇÃO LOGIN E LAYOUT)
+   ========================================= */
+@media (max-width: 900px) {
+    /* Libera a rolagem nativa do corpo da página no mobile */
+    body {
+        overflow-y: auto !important; /* Adiciona a barra de rolagem vertical */
+        height: auto !important;
+        overflow-x: hidden; /* Evita rolagem lateral indesejada */
+    }
+
+    /* Estrutura Geral */
+    .app-container { 
+        display: block !important; 
+        width: 100%;
+        height: auto !important; /* Permite que o container cresça */
+        position: relative;
+        overflow: visible !important;
+    }
+
+    /* Menu Lateral (Gaveta) */
+    .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0;
+        width: 280px; height: 100vh;
+        z-index: 1000;
+        transform: translateX(-100%); 
+        transition: transform 0.3s ease;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    }
+    .sidebar.active { transform: translateX(0); }
+    
+    .sidebar-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+        z-index: 99; display: none; opacity: 0; transition: 0.3s;
+    }
+    .sidebar-overlay.active { display: block; opacity: 1; }
+
+    /* Login e Cadastro */
+    .gate-logo h1 { font-size: 2rem; }
+    .gate-content { padding: 15px; max-width: 100%; height: auto; }
+    .auth-box { width: 100%; border-radius: 12px; margin: 0 auto; max-width: 360px; }
+    .auth-form { padding: 1.5rem; }
+    .gate-footer { font-size: 0.7rem; }
+
+    /* Conteúdo do App */
+    .main-content { 
+        padding: 1rem; width: 100%; 
+        height: auto !important; /* Garante que o conteúdo empurre a rolagem */
+        overflow: visible !important;
+        position: static;
+    }
+    
+    .topbar { padding: 0.8rem 1rem; position: sticky; top: 0; }
+    .menu-toggle { display: block; margin-right: 10px; }
+    .search-bar { display: none; }
+    .user-area { gap: 10px; }
+    .btn-deposit { padding: 8px 12px; font-size: 0.8rem; }
+
+    /* Jogos e Perfil */
+    .games-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .game-card { height: 160px; }
+    
+    .profile-card-container {
+        display: flex; flex-direction: column;
+        padding: 1.5rem; text-align: center; gap: 1.5rem;
+    }
+    .profile-avatar-section { 
+        border-right: none; border-bottom: 1px solid var(--border); 
+        padding-right: 0; padding-bottom: 1.5rem; width: 100%;
+    }
+    .live-container { grid-template-columns: 1fr; }
+}
